@@ -1,0 +1,22 @@
+[project]
+name = "safe-rl"
+version = "0.1.0"
+description = "Safe reinforcement learning for the BlueSky-Gym AI4REAL-NET competition: SAC with a gatekeeper safety layer"
+readme = "README.md"
+authors = [
+    { name = "Natashumushi", email = "60249144+Natashumushi@users.noreply.github.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "bluesky-gym",
+    "jax>=0.10.2",
+    "matplotlib>=3.11.2",
+    "stable-baselines3>=2.9.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+bluesky-gym = { git = "https://github.com/TUDelft-CNS-ATM/bluesky-gym", rev = "AI4REAL-NET-Competition" }
