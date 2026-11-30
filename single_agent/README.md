@@ -40,6 +40,11 @@ The submitted model was trained from zero on this code with
 
 (8 processes on a MacBook Air M4, no GPU, about 11 hours; the model is saved as results/sac_zero.zip). A training run does not repeat exactly on another machine. An earlier run of the same length gave 891 clean flights and 120 events.
 
+For comparison, the same policy trained without the safety layer (the model is saved as results/sac_no_layer.zip), and its flights:
+
+    uv run python -m scripts.train_sac_no_layer 100000 8
+    SAC_MODEL=results/sac_no_layer.zip uv run python -m scripts.evaluate_no_layer --workers 8 --out leaderboard_no_layer_trained.csv
+
 Compare two tables flight by flight:
 
     uv run python -m scripts.compare_tables first.csv second.csv
