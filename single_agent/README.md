@@ -24,6 +24,10 @@ Without the policy (pilot, route and safety layer only):
 
     uv run python -m scripts.evaluate_zero --workers 8 --out leaderboard_zero.csv
 
+Without the safety layer (pilot, route and policy only; the policy was trained with the layer):
+
+    uv run python -m scripts.evaluate_no_layer --workers 8 --out leaderboard_no_layer.csv
+
 ## Training
 
 The submitted model was trained from zero on this code with
