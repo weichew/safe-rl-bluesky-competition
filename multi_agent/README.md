@@ -1,93 +1,167 @@
 # Multi-agent submission for the BlueSky-Gym AI4REAL-NET competition
 
-This folder holds the code, the two trained models and the result table of our submission for the
-multi-agent environment (`CompetitionZooEnv`, ten aircraft). 
+This folder contains the code, two trained models, and evaluation
+results for our multi-agent submission (`CompetitionZooEnv`, ten
+controlled aircraft).
 
-## Method in short
+## Method
 
-Every aircraft has a shortest route around the obstacles to its goal. One policy, shared by the ten aircraft and
-trained with Soft Actor-Critic, decides every 30 seconds for its aircraft by how much it turns away from that route
-and by how much it slows down. A safety layer checks the path that follows from these two numbers against the obstacles, the sector and the stored plans of
-the other aircraft. It stores the path as the aircraft's new plan only if the aircraft can leave it onto a holding
-circle and stays free of conflict for the next 220 seconds. Otherwise the aircraft keeps the plan it has stored (the
-report gives the cases in which that plan is no longer valid either). At second 0 the critics of the policy
-choose the order of precedence among the ten aircraft. A second policy, trained in the same way, decides for an
-aircraft that is held up. The report describes the method and the training.
+Our method has three components.
+
+1. A route planner provides each aircraft with a reference route to
+   its goal waypoint.
+2. A shared SAC policy proposes a residual action every 30 seconds
+   to adjust the heading and speed used to follow that route.
+3. A safety filter checks each proposal against restricted areas,
+   the sector boundary, and the other aircraft's committed trajectories.
+
+The aircraft choose actions at different times and share their committed
+trajectories after each filter update. The filter checks whether an
+aircraft can follow its proposal and then enter a holding circle while
+avoiding conflicts over a 220-second horizon.
+
+At the start of each scenario, the critics set an order of precedence
+to determine which aircraft gives way. A second shared policy takes
+over for held-up aircraft until the primary policy produces a proposal
+that can be followed safely over the prediction horizon.
+
+## Model architecture
+
+[![Model architecture](multi-agent-framework.png)](multi-agent-framework.png)
 
 ## Install
 
-    uv sync
+Run the following commands from the `multi_agent/` folder.
 
-This needs Python 3.11 or later. It installs bluesky-gym from the competition branch, at the commit fixed in `uv.lock`.
+```bash
+uv sync
+```
 
-## Reproduce the reported table
+Python 3.11 or later is required. The competition version of
+`bluesky-gym` is installed at the commit specified in `uv.lock`.
 
-With the organisers' script, in which only the two marked functions are edited:
+## Reproduce the results
 
-    uv run python -m scripts.evaluate_competition --env ma
+The submitted models are included in this folder.
 
-The command needs no further arguments. It flies the first 1,000 episodes of seed 42 one after another in one
-process. Our safety layer checks every aircraft against the plans of the nine others in every second, so one episode
-takes about one minute and the 1,000 episodes take between half a day and a day. A quick check of 20 episodes:
+- `submission/sac_ma.zip` contains the primary policy and its critics.
+- `submission/sac_ma_second.zip` contains the policy for held-up aircraft.
 
-    uv run python -m scripts.evaluate_competition --env ma --episodes 20
+Both evaluation commands below run the first 1,000 episodes of seed 42,
+covering 10,000 flights.
 
-With our own script, which flies the same 1,000 scenarios on several processes at once (here 8):
+### Sequential evaluation
 
-    uv run python -m scripts.evaluate_leaderboard_multi_agent --workers 8 --model submission/sac_ma.zip --second submission/sac_ma_second.zip --order --out leaderboard_ma.csv
+This uses the organisers' script with our environment and policies added
+to its two designated functions. It runs one episode at a time and takes
+between half a day and a day, depending on the machine.
 
-It draws the scenarios from the same seed-42 random stream as the organisers' script and writes the same nine metrics
-from the environment's `info`, with three more columns: the episode, the callsign and a hash of the scenario. On the
-same machine both scripts give the same rows (checked on episodes 0 and 1).
+```bash
+uv run python -m scripts.evaluate_competition --env ma
+```
 
-## Reported result
+For a quick check, run 20 episodes.
 
-`submission/leaderboard_ma.csv` is the table of the report: one row per flight, 1,000 episodes of seed 42, flown on a
-Linux server with 40 processes.
+```bash
+uv run python -m scripts.evaluate_competition --env ma --episodes 20
+```
 
-| | |
+### Parallel evaluation
+
+This runs the same 1,000 scenarios using 8 parallel processes.
+
+```bash
+uv run python -m scripts.evaluate_leaderboard_multi_agent \
+  --workers 8 \
+  --model submission/sac_ma.zip \
+  --second submission/sac_ma_second.zip \
+  --order \
+  --out leaderboard_ma.csv
+```
+
+The script uses the same scenario sequence and metrics as the organisers'
+script. It also records the episode number, aircraft callsign, and
+scenario hash. We checked that both scripts produced identical results
+for episodes 0 and 1 on the same machine.
+
+### Submitted results
+
+The results in `submission/leaderboard_ma.csv` were generated on a Linux
+server using 40 parallel processes. Each row represents one flight.
+
+| Measure | Result |
 | --- | ---: |
-| Flights | 10,000 |
+| Goals reached | 9,994 / 10,000 |
 | Clean flights | 9,947 |
-| Goal completion rate [%] | 99.94 |
-| Flight time [s], mean | 960.2 |
-| Intrusion events per flight | 0.0000 |
-| Intrusion time [s] per flight | 0.0000 |
-| Restricted-area events per flight | 0.0065 |
-| Restricted-area time [s] per flight | 0.8993 |
-| Sector-exit events per flight | 0.0000 |
-| Time outside sector [s] per flight | 0.0000 |
+| Loss-of-separation events | 0 |
+| Restricted-area entries | 65 |
+| Sector exits | 0 |
+| Mean flight time | 960.2 s |
 
-A flight is clean if it reaches its goal with no loss of separation, no entry into an obstacle and no exit from the
-sector.
+A flight is clean if it reaches its goal without losing separation,
+entering a restricted area, or leaving the sector.
 
-Single flights can differ between machines: a difference in the last digits of a floating-point number can change
-one decision of the safety layer, and the flight then continues differently. We saw this between our laptop and our
-server. The totals of a run on another machine can therefore differ somewhat from this table.
+Individual flights may differ between machines. Small numerical
+differences can change a safety-filter decision and affect the rest
+of the flight. We repeated the final primary-policy training stage
+and evaluation on the same server and obtained identical results
+for every flight.
 
-On the same machine the result repeats exactly. We ran the last training stage of the shared policy and the
-evaluation a second time on the server, with the code of this folder, and the table came out identical in every
-flight.
+## Training
 
-## Settings of the environment
+Training uses experience from all ten aircraft. The primary policy is
+trained first, then kept fixed while the second policy learns to handle
+held-up aircraft.
 
-- `SafeCompetitionZooEnv` (`src/safe_rl/rl/wrapper_multi_agent.py`) is a subclass of `CompetitionZooEnv`. It overrides
-  `_get_obs`, `_get_reward` and `_get_action`. It does not override `_update_metrics`, `_get_info` or `step`.
-- Every constructor value is the default except `action_frequency = 1`: one step of the environment is one second,
-  and each aircraft takes a new decision every 30 seconds.
-- The aircraft receive heading and speed commands only.
-- Evaluation uses the original scenario generator with seed 42. Training uses other seeds (1000 plus the number of
-  the process), never seed 42.
+The submitted policies were trained using 40 parallel simulators on
+a workstation with an NVIDIA Quadro RTX 4000 GPU. The final training
+stage used 60,000 decisions for each policy.
 
-## Files
+### Train a primary policy
 
-- `submission/sac_ma.zip`: the shared policy and its critics.
-- `submission/sac_ma_second.zip`: the second policy, for an aircraft that is held up.
-- `submission/leaderboard_ma.csv`: the reported table.
-- `scripts/evaluate_competition.py`: the organisers' script with our environment and policies in its two functions.
-- `scripts/evaluate_leaderboard_multi_agent.py`: our script for several processes.
-- `scripts/evaluate_leaderboard.py`: the script of the unofficial leaderboard, from which ours takes the names of the
-  metrics and the hash of the scenario.
-- `scripts/train_sac_multi_agent.py`, `scripts/train_second_policy_multi_agent.py`: training of the two models.
-- `scripts/record_flight_multi_agent.py`: records one aircraft of one episode second by second.
-- `src/safe_rl/`: the environment, the route planner, the safety layer and the networks.
+For example, the following command starts a new training run for
+60,000 decisions using 40 parallel processes.
+
+```bash
+uv run python -m scripts.train_sac_multi_agent \
+  60000 40 longroutes name=sac_ma
+```
+
+The model is saved to `results/sac_ma.zip`. The `longroutes` option
+increases the proportion of training scenarios with long routes.
+
+### Train the second policy
+
+This command trains a second policy while keeping the primary model
+at `results/sac_ma.zip` fixed.
+
+```bash
+uv run python -m scripts.train_second_policy_multi_agent \
+  60000 40 \
+  kept=results/sac_ma.zip \
+  name=sac_ma_second
+```
+
+The second model is saved to `results/multi/sac_ma_second.zip`.
+
+These commands illustrate how to train new models. Results depend on
+the training history and may differ from the submitted checkpoints.
+
+## Comparison without the safety filter
+
+The following command evaluates the submitted primary policy on the
+same 1,000 episodes with the filter disabled. The route planner remains
+active, and the policy's proposals are executed directly.
+
+```bash
+uv run python -m scripts.evaluate_leaderboard_multi_agent \
+  --workers 8 \
+  --model submission/sac_ma.zip \
+  --nolayer \
+  --out leaderboard_ma_no_layer.csv
+```
+
+This evaluation uses the primary policy alone. The second policy and
+critic-based order of precedence require the safety filter in this
+script. Comparing this run with the full submission therefore measures
+the combined effect of these changes.
