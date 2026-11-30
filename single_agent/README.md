@@ -28,6 +28,10 @@ Without the safety layer (pilot, route and policy only; the policy was trained w
 
     uv run python -m scripts.evaluate_no_layer --workers 8 --out leaderboard_no_layer.csv
 
+The submitted flights again, with counts of how the decisions were taken (the share of decisions that fly the policy's numbers, and the answers of the safety layer):
+
+    LAYER_LOG=results/layer_use_log.csv uv run python -m scripts.evaluate_layer_use --workers 8 --out results/layer_use.csv
+
 ## Training
 
 The submitted model was trained from zero on this code with
