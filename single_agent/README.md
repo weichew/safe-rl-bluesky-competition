@@ -1,50 +1,125 @@
-# Safe reinforcement learning for BlueSky-Gym: single-agent track
+# Single-agent submission for the BlueSky-Gym AI4REAL-NET competition
 
-Our entry for the single-agent track (CompetitionEnv-v0) of the AI4REAL-NET competition. The multi-agent entry is in the folder `multi_agent` of this repository.
+This folder holds the code, the trained models and the result table of our submission for the
+single-agent environment (`CompetitionEnv-v0`, one aircraft). 
 
 ## Method
 
-A pilot flies the shortest route around the obstacles at full speed. Every 30 s a SAC policy proposes two numbers: a direction offset from the route and a target speed. A safety layer (gatekeeper, Agrawal, Chen and Panagou, IEEE T-RO 2024) accepts the policy's plan only if the plan, followed by a full-rate circle, stays clear of the obstacles, the sector edge and the other aircraft (predicted along their route points) for the next 220 s. Otherwise it keeps its stored plan, flies an escape from a tree of turn sequences, or, when nothing is valid, flies the least bad plan. At evaluation the policy's numbers are used only when every one of its five reward critics rates them above the zero action (the route at full speed).
+Our method has three components.
+
+1. A route planner provides a reference route to the goal waypoint.
+2. A learned policy proposes a residual action that adjusts the heading
+   and speed used to follow this route.
+3. A safety filter checks the proposal and selects a trajectory to execute.
+
+During evaluation, the residual action is selected only if all five
+critics rate it above the zero action, which requests flight along the
+route at maximum speed. Otherwise, the zero action is selected. In both
+cases, the selected action passes through the safety filter.
+
+## Model architecture
+
+[![Model architecture](single_agent/single-agent-framework.png)](single_agent/single-agent-framework.png)
 
 ## Install
 
     uv sync
 
-## Reproduce our table
+## Reproduce the results
 
-    uv run python -m scripts.evaluate_competition --env sa
+The submitted model is included at `submission/sac_sa.zip`, so you can
+evaluate it directly. Both commands below run the first 1,000 episodes
+of seed 42.
 
-This is the organisers' evaluation script with our environment and our policy in its two functions. It flies the first 1,000 episodes of seed 42 one after another with the model submission/sac_sa.zip, which takes several hours. The same episodes on several processes, in about one hour:
+### Sequential evaluation
 
-    uv run python -m scripts.evaluate_sac_choice --workers 8 --out leaderboard_sa.csv
+This uses the organisers’ script with our environment and policy added
+to its two designated functions. It runs one episode at a time and
+takes several hours.
 
-Our table is submission/leaderboard_sa.csv (MacBook Air M4, written by the second command): goal reached in all 1,000 flights, 892 flights clean, 119 intrusion events (100 of them are aircraft already within 5 NM at the first second), 3 obstacle entries, 0 sector exits, mean flight time 1,003.7 s. Single flights can come out differently on another machine, so the totals may differ slightly.
+```bash
+uv run python -m scripts.evaluate_competition --env sa
+```
 
-Without the policy (pilot, route and safety layer only):
+### Parallel evaluation
 
-    uv run python -m scripts.evaluate_zero --workers 8 --out leaderboard_zero.csv
+This runs the same episodes using 8 parallel processes and takes about
+one hour on a MacBook Air M4.
 
-Without the safety layer (pilot, route and policy only; the policy was trained with the layer):
+```bash
+uv run python -m scripts.evaluate_sac_choice \
+  --workers 8 --out leaderboard_sa.csv
+```
 
-    uv run python -m scripts.evaluate_no_layer --workers 8 --out leaderboard_no_layer.csv
+### Submitted results
 
-The submitted flights again, with counts of how the decisions were taken (the share of decisions that fly the policy's numbers, and the answers of the safety layer):
+The results in `submission/leaderboard_sa.csv` were generated with the
+parallel command on a MacBook Air M4.
 
-    LAYER_LOG=results/layer_use_log.csv uv run python -m scripts.evaluate_layer_use --workers 8 --out results/layer_use.csv
+| Measure | Result |
+| --- | ---: |
+| Goals reached | 1,000 / 1,000 |
+| Clean flights | 892 |
+| Loss-of-separation events | 119 |
+| Restricted-area entries | 3 |
+| Sector exits | 0 |
+| Mean flight time | 1,003.7 s |
+
+Individual flights may differ slightly between machines, which can
+also affect the totals.
 
 ## Training
 
-The submitted model was trained from zero on this code with
+To train a model from scratch with the same settings as our submission,
+run
 
-    uv run python -m scripts.train_sac 100000 8 zero
+```bash
+uv run python -m scripts.train_sac 100000 8 zero
+```
 
-(8 processes on a MacBook Air M4, no GPU, about 11 hours; the model is saved as results/sac_zero.zip). A training run does not repeat exactly on another machine. An earlier run of the same length gave 891 clean flights and 120 events.
+This trains for 100,000 decisions using 8 parallel processes and saves
+the model to `results/sac_zero.zip`. Our run took about 11 hours on a
+MacBook Air M4 CPU.
 
-For comparison, the same policy trained without the safety layer (the model is saved as results/sac_no_layer.zip), and its flights:
+Results vary between training runs. An earlier run with the same
+number of decisions achieved 891 clean flights and 119
+loss-of-separation events.
 
-    uv run python -m scripts.train_sac_no_layer 100000 8
-    SAC_MODEL=results/sac_no_layer.zip uv run python -m scripts.evaluate_no_layer --workers 8 --out leaderboard_no_layer_trained.csv
+## Comparisons without the safety filter
 
-Compare two tables flight by flight:
+Both comparisons below use the same 1,000 evaluation episodes, keep
+the route planner, and execute the policy’s proposals directly.
 
-    uv run python -m scripts.compare_tables first.csv second.csv
+| Model | Training | Evaluation |
+| --- | --- | --- |
+| Submitted model | With filter | Without filter |
+| Newly trained model | Without filter | Without filter |
+
+### Submitted model evaluated without the filter
+
+This measures the effect of removing the filter during evaluation.
+
+```bash
+SAC_MODEL=submission/sac_sa.zip \
+uv run python -m scripts.evaluate_no_layer \
+  --workers 8 --out leaderboard_no_layer.csv
+```
+
+### Model trained and evaluated without the filter
+
+This tests a policy that learns to act without the filter. The remaining
+training settings match those of the submitted model.
+
+First, train the model. It is saved to `results/sac_no_layer.zip`.
+
+```bash
+uv run python -m scripts.train_sac_no_layer 100000 8
+```
+
+Then evaluate it.
+
+```bash
+SAC_MODEL=results/sac_no_layer.zip \
+uv run python -m scripts.evaluate_no_layer \
+  --workers 8 --out leaderboard_no_layer_trained.csv
+```

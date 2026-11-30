@@ -1,15 +1,13 @@
 # Multi-agent submission for the BlueSky-Gym AI4REAL-NET competition
 
 This folder holds the code, the two trained models and the result table of our submission for the
-multi-agent environment (`CompetitionZooEnv`, ten aircraft). The single-agent submission is in the folder
-`single_agent` of the same repository.
+multi-agent environment (`CompetitionZooEnv`, ten aircraft). 
 
 ## Method in short
 
 Every aircraft has a shortest route around the obstacles to its goal. One policy, shared by the ten aircraft and
 trained with Soft Actor-Critic, decides every 30 seconds for its aircraft by how much it turns away from that route
-and by how much it slows down. A safety layer (gatekeeper: Agrawal, Chen and Panagou, IEEE Transactions on Robotics,
-2024) checks the path that follows from these two numbers against the obstacles, the sector and the stored plans of
+and by how much it slows down. A safety layer checks the path that follows from these two numbers against the obstacles, the sector and the stored plans of
 the other aircraft. It stores the path as the aircraft's new plan only if the aircraft can leave it onto a holding
 circle and stays free of conflict for the next 220 seconds. Otherwise the aircraft keeps the plan it has stored (the
 report gives the cases in which that plan is no longer valid either). At second 0 the critics of the policy
