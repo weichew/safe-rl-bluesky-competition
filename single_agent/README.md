@@ -19,7 +19,7 @@ cases, the selected action passes through the safety filter.
 
 ## Model architecture
 
-[![Model architecture](../media/single-agent-framework.png)](single-agent-framework.png)
+[![Model architecture](../media/single-agent-framework.png)](../media/single-agent-framework.png)
 
 ## Install
 

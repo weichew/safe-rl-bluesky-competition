@@ -58,9 +58,9 @@ In single-agent videos, the black aircraft is controlled by our policy. The circ
 </details>
 
 <details>
-<summary><b>Longest flight time</b> (2,694 s)</summary>
+<summary><b>A long flight</b> (2,430 s)</summary>
 <br>
-<img src="media/single_agent_longest_flight_time.gif" width="440" alt="Single agent, episode 408">
+<img src="media/single_agent_longest_flight_time.gif" width="440" alt="Single agent, episode 96">
 </details>
 
 <details>
