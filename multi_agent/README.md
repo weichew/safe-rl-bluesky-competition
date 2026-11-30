@@ -27,7 +27,7 @@ that can be followed safely over the prediction horizon.
 
 ## Model architecture
 
-[![Model architecture](multi-agent-framework.png)](multi-agent-framework.png)
+[![Model architecture](../media/multi-agent-framework.png)](multi-agent-framework.png)
 
 ## Install
 
