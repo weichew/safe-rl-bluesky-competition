@@ -165,3 +165,34 @@ This evaluation uses the primary policy alone. The second policy and
 critic-based order of precedence require the safety filter in this
 script. Comparing this run with the full submission therefore measures
 the combined effect of these changes.
+
+## Parameters
+| Component | Parameter | Value |
+| --- | --- | ---: |
+| Time | Simulation step | 1 s |
+| Time | Steps between decisions, $\Delta$ | 30 |
+| Time | Difference between the first decision steps $\tau^i$ of successive aircraft | 3 |
+| Action | Largest heading adjustment by $u_k^{i,\psi}$, relative to the bearing to the next route point | 30 deg |
+| Action | Airspeed range of $v_t^i$ | 68.1 to 165.6 m/s |
+| Action | Largest acceleration and deceleration | 0.86 m/s^2 |
+| Safety filter | Prediction horizon, $T_h$ | 220 s |
+| Safety filter | Longest switch time of a candidate trajectory | 300 s |
+| Safety filter | Bank angle of the backup maneuver (sets the maximum turn rate) | 25 deg |
+| Reward | Weight of lost progress, $c_s$ | 0.01 |
+| Reward | Penalty $V_t^i$ per step of loss of separation, restricted-area entry or sector exit | 1 |
+| Reward | Penalty for reaching the time limit in training, $c_T$ | 10 |
+| Reward | Distance flown in one step at maximum airspeed, $d_{\max}$ | 165.6 m |
+| Reward | Bounds of the clipped lost progress $\bar\ell_t^{\,j}$ of a blocked aircraft | [0, 2] |
+| SAC | Replay buffer size | 300,000 |
+| SAC | Batch size | 256 |
+| SAC | Learning rate | 3e-4 |
+| SAC | Initial entropy coefficient | 0.1 |
+| SAC | Target entropy | -1 |
+| SAC | Discount factor per decision, $\gamma$ | 0.99 |
+| SAC | Target critic update rate | 0.005 |
+| SAC | Hidden layers of actor and critics | 2 x 256 |
+| SAC | Encoder width and attention heads | 64, 4 |
+| Training | Probability that an episode flies an earlier, slow scenario again | 0.5 |
+| Training | Probability that an aircraft flies a randomly chosen candidate route | 0.5 |
+| Training | Probability that an episode uses a randomly drawn order of precedence | 0.5 |
+| Training | Probability that a new scenario has long routes (mean route time above 1,100 s) | 0.5 |

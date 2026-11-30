@@ -123,3 +123,33 @@ SAC_MODEL=results/sac_no_layer.zip \
 uv run python -m scripts.evaluate_no_layer \
   --workers 8 --out leaderboard_no_layer_trained.csv
 ```
+
+## Parameters
+| Component | Parameter | Value |
+| --- | --- | ---: |
+| Time | Simulation step | 1 s |
+| Time | Steps between decisions, $\Delta$ | 30 |
+| Action | Largest heading adjustment by $u_k^{\psi}$, relative to the bearing to the next route point | 30 deg |
+| Action | Airspeed range of $v_t$ | 68.1 to 165.6 m/s |
+| Action | Largest acceleration and deceleration | 0.86 m/s^2 |
+| Safety filter | Prediction horizon, $T_h$ | 220 s |
+| Safety filter | Longest switch time of a candidate trajectory | 300 s |
+| Safety filter | Bank angle of the backup maneuver (sets the maximum turn rate) | 25 deg |
+| Reward | Weight of progress, $c_d$ | 0.1 per km |
+| Reward | Time cost per step, $c_s$ | 0.01 |
+| Reward | Arrival bonus, $c_g$ | 8 |
+| Reward | Penalty $V_t$ per step of loss of separation, restricted-area entry or sector exit | 1 |
+| Reward | Weight of a filter rejection $F_t$, $c_r$ | 0.02 |
+| Reward | Weight of the low-margin penalty $L_t$, $c_m$ | 0.01 |
+| Reward | Margin threshold of $L_t$, $m_c$ | 2 km |
+| Reward | Penalty for reaching the time limit in training, $c_T$ | 10 |
+| SAC | Replay buffer size | 300,000 |
+| SAC | Batch size | 256 |
+| SAC | Learning rate | 3e-4 |
+| SAC | Initial entropy coefficient | 0.1 |
+| SAC | Target entropy | -1 |
+| SAC | Discount factor per decision, $\gamma$ | 0.99 |
+| SAC | Target critic update rate | 0.005 |
+| SAC | Hidden layers of actor and critics | 2 x 256 |
+| SAC | Encoder width and attention heads | 64, 4 |
+| Training | Probability that an episode flies an earlier scenario with a predicted conflict or a violation again | 0.5 |
