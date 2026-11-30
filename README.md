@@ -1,6 +1,6 @@
-# Safe reinforcement learning for the BlueSky-Gym AI4REAL-NET competition
+# BlueSky-Gym AI4REAL-NET competition
 
-This repository holds our two submissions, one per folder. Each folder is complete in itself: it has its own code,
+This repository contains our submissions for the single-agent and multi-agent tracks of the competition. Each folder is complete in itself: it has its own code,
 its own trained models, its own result table and its own README.
 
 | Folder | Environment | Result on the first 1,000 episodes of seed 42 |
