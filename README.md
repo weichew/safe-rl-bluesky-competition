@@ -12,22 +12,20 @@ The report is in [Bluesky_report.pdf](Bluesky_report.pdf).
 
 ## Results in the organisers’ metrics
 
-Results cover the first 1,000 episodes of seed 42, which are 1,000 flights in the single-agent track and 10,000 flights in the multi-agent track. Values below are averages per flight, with the total over all flights in brackets. In the multi-agent track, a loss of separation between two aircraft is recorded for both.
+Results cover the first 1,000 episodes of seed 42, which are 1,000 flights in the single-agent track and 10,000 flights in the multi-agent track. The table uses the metrics and the format of the official evaluation script from the organiser. In the multi-agent track, a loss of separation between two aircraft is recorded for both.
 
-| Group | Measure | Single-agent | Multi-agent |
-| --- | --- | ---: | ---: |
-| Task | Goal completion | 100% (1,000/1,000) | 99.94% (9,994/10,000) |
-| Safety | Loss-of-separation events (&lt; 5 NM) | 0.119 (119) | 0 (0) |
-| Safety | Time in loss of separation | 4.99 s (4,991 s) | 0 s (0 s) |
-| Safety | Restricted-area entries | 0.003 (3) | 0.0063 (63) |
-| Safety | Time inside restricted areas | 0.58 s (579 s) | 0.88 s (8,759 s) |
-| Safety | Sector exits | 0 (0) | 0 (0) |
-| Safety | Time outside the sector | 0 s (0 s) | 0 s (0 s) |
-| Efficiency | Flight time | 1,003.7 s | 960.3 s |
-| Overall | Clean flights | 89.2% (892/1,000) | 99.48% (9,948/10,000) |
+| Metric | Single-agent mean | Single-agent std | Multi-agent mean | Multi-agent std |
+| --- | ---: | ---: | ---: | ---: |
+| Goal completion rate [%] | 100.000 | 0.000 | 99.940 | 2.449 |
+| Flight time [s] | 1003.665 | 307.411 | 960.250 | 321.261 |
+| Intrusion events | 0.119 | 0.367 | 0.000 | 0.000 |
+| Intrusion time [s] | 4.991 | 18.680 | 0.000 | 0.000 |
+| Restricted-area events | 0.003 | 0.071 | 0.006 | 0.100 |
+| Restricted-area time [s] | 0.579 | 13.196 | 0.876 | 16.538 |
+| Sector-exit events | 0.000 | 0.000 | 0.000 | 0.000 |
+| Time outside sector [s] | 0.000 | 0.000 | 0.000 | 0.000 |
 
-*A flight is clean if it reaches its goal without losing separation, entering a restricted area, or leaving the sector.
-
+In addition, 892 of the 1,000 single-agent flights (89.2%) and 9,948 of the 10,000 multi-agent flights (99.48%) are clean. A flight is clean if it reaches its goal without losing separation, entering a restricted area, or leaving the sector.
 
 ## Reproduce the tables
 
