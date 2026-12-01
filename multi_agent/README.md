@@ -89,14 +89,19 @@ for episodes 0 and 1 on the same machine.
 The results in `submission/leaderboard_ma.csv` were generated on a Linux
 server using 40 parallel processes. Each row represents one flight.
 
-| Measure | Result |
+| Metric | Result |
 | --- | ---: |
-| Goals reached | 9,994 / 10,000 |
-| Clean flights | 9,948 |
-| Loss-of-separation events | 0 |
-| Restricted-area entries | 63 |
-| Sector exits | 0 |
-| Mean flight time | 960.3 s |
+| Goal completion (%) | 99.94 |
+| Loss-of-separation events | 0.000 |
+| Loss-of-separation time (s) | 0.000 |
+| Restricted area entries | 0.006 |
+| Restricted area time (s) | 0.876 |
+| Sector exits | 0.000 |
+| Time outside sector (s) | 0.000 |
+| Flight time (s) | 960.3 |
+| Clean flights (%) | 99.48 |
+
+All values are means per flight over the 10,000 flights.
 
 A flight is clean if it reaches its goal without losing separation,
 entering a restricted area, or leaving the sector.

@@ -56,14 +56,19 @@ uv run python -m scripts.evaluate_sac_choice \
 The results in `submission/leaderboard_sa.csv` were generated with the
 parallel command on a MacBook Air M4.
 
-| Measure | Result |
+| Metric | Result |
 | --- | ---: |
-| Goals reached | 1,000 / 1,000 |
-| Clean flights | 892 |
-| Loss-of-separation events | 119 |
-| Restricted-area entries | 3 |
-| Sector exits | 0 |
-| Mean flight time | 1,003.7 s |
+| Goal completion (%) | 100.00 |
+| Loss-of-separation events | 0.119 |
+| Loss-of-separation time (s) | 4.991 |
+| Restricted area entries | 0.003 |
+| Restricted area time (s) | 0.579 |
+| Sector exits | 0.000 |
+| Time outside sector (s) | 0.000 |
+| Flight time (s) | 1,003.7 |
+| Clean flights (%) | 89.20 |
+
+All values are means per flight over the 1,000 flights.
 
 Individual flights may differ slightly between machines, which can
 also affect the totals.
