@@ -14,16 +14,16 @@ The report is in [Bluesky_report.pdf](Bluesky_report.pdf).
 
 The results cover the first 1,000 episodes of seed 42, which are 1,000 flights in the single-agent track and 10,000 in the multi-agent track. The table follows the metrics and format of the organisers’ official evaluation script. In the multi-agent track, a loss of separation between two aircraft is counted for both.
 
-| Metric | Single-agent mean | Single-agent std | Multi-agent mean | Multi-agent std |
-| --- | ---: | ---: | ---: | ---: |
-| Goal completion rate [%] | 100.000 | 0.000 | 99.940 | 2.449 |
-| Flight time [s] | 1003.665 | 307.411 | 960.250 | 321.261 |
-| Intrusion events | 0.119 | 0.367 | 0.000 | 0.000 |
-| Intrusion time [s] | 4.991 | 18.680 | 0.000 | 0.000 |
-| Restricted-area events | 0.003 | 0.071 | 0.006 | 0.100 |
-| Restricted-area time [s] | 0.579 | 13.196 | 0.876 | 16.538 |
-| Sector-exit events | 0.000 | 0.000 | 0.000 | 0.000 |
-| Time outside sector [s] | 0.000 | 0.000 | 0.000 | 0.000 |
+| Group | Metric | Single-agent | Multi-agent |
+| --- | --- | ---: | ---: |
+| **Task** | `waypoint_reached` (%) | 100.000 | 99.940 |
+| **Safety** | `intrusion_events` | 0.119 | 0.000 |
+| | `intrusion_time` [s] | 4.991 | 0.000 |
+| | `restricted_area_events` | 0.003 | 0.006 |
+| | `time_in_restricted_area` [s] | 0.579 | 0.876 |
+| | `sector_exit_events` | 0.000 | 0.000 |
+| | `time_outside_sector` [s] | 0.000 | 0.000 |
+| **Efficiency** | `flight_time` [s] | 1003.665 | 960.250 |
 
 In addition, 892 of the 1,000 single-agent flights (89.2%) and 9,948 of the 10,000 multi-agent flights (99.48%) are clean. A flight is clean if it reaches its goal without losing separation, entering a restricted area, or leaving the sector.
 
