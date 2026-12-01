@@ -92,11 +92,11 @@ server using 40 parallel processes. Each row represents one flight.
 | Measure | Result |
 | --- | ---: |
 | Goals reached | 9,994 / 10,000 |
-| Clean flights | 9,947 |
+| Clean flights | 9,948 |
 | Loss-of-separation events | 0 |
-| Restricted-area entries | 65 |
+| Restricted-area entries | 63 |
 | Sector exits | 0 |
-| Mean flight time | 960.2 s |
+| Mean flight time | 960.3 s |
 
 A flight is clean if it reaches its goal without losing separation,
 entering a restricted area, or leaving the sector.

@@ -17,12 +17,12 @@ Results cover the first 1,000 episodes of seed 42, which are 1,000 flights in th
 | Task | Goal completion | 100% (1,000/1,000) | 99.94% (9,994/10,000) |
 | Safety | Loss-of-separation events (&lt; 5 NM) | 0.119 (119) | 0 (0) |
 | Safety | Time in loss of separation | 4.99 s (4,991 s) | 0 s (0 s) |
-| Safety | Restricted-area entries | 0.003 (3) | 0.0065 (65) |
-| Safety | Time inside restricted areas | 0.58 s (579 s) | 0.90 s (8,993 s) |
+| Safety | Restricted-area entries | 0.003 (3) | 0.0063 (63) |
+| Safety | Time inside restricted areas | 0.58 s (579 s) | 0.88 s (8,759 s) |
 | Safety | Sector exits | 0 (0) | 0 (0) |
 | Safety | Time outside the sector | 0 s (0 s) | 0 s (0 s) |
-| Efficiency | Flight time | 1,003.7 s | 960.2 s |
-| Overall | Clean flights | 89.2% (892/1,000) | 99.47% (9,947/10,000) |
+| Efficiency | Flight time | 1,003.7 s | 960.3 s |
+| Overall | Clean flights | 89.2% (892/1,000) | 99.48% (9,948/10,000) |
 
 *A flight is clean if it reaches its goal without losing separation, entering a restricted area, or leaving the sector.
 

@@ -39,7 +39,7 @@ class Params:
     pilot_gain: float = 0.1    # pilot turn gain (k_p)
     d_pass: float = 1.0        # km, a route point counts as reached within this distance
     T_S_max: float = 300.0     # s, longest switch time checked
-    goal_outside_radius: float = 1.0   # km, a goal inside an obstacle is reached from outside if a circle of this radius fits into the part of its disc outside the obstacles
+    goal_outside_radius: float = 0.25  # km, a goal inside an obstacle is reached from outside if a circle of this radius fits into the part of its disc outside the obstacles
 
     tree_block: float = 20.0   # s, one block of an escape: full-rate left turn, straight, or full-rate right turn
     tree_depth: int = 4        # blocks in a sequence: 3 ** 4 = 81 sequences of 80 s
