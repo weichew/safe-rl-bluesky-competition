@@ -3,6 +3,8 @@
 This repository contains our submissions for the single-agent and multi-agent tracks of the competition. Each folder is complete in itself: it has its own code,
 its own trained models, its own result table and its own README.
 
+The report is in [Bluesky_report.pdf](Bluesky_report.pdf).
+
 | Folder | Environment |
 | --- | --- |
 | `single_agent/` | `CompetitionEnv-v0`: one controlled aircraft and ten scripted aircraft following fixed routes |
