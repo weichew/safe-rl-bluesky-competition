@@ -31,6 +31,11 @@ In addition, 892 of the 1,000 single-agent flights (89.2%) and 9,948 of the 10,0
 
 Both folders use the organisers' evaluation script, edited only in its two marked functions.
 
+The commands need the package manager [uv](https://docs.astral.sh/uv/getting-started/installation/). Clone the repository first. The commands for each track then start in the top folder of the repository.
+
+    git clone https://github.com/weichew/safe-rl-bluesky-competition.git
+    cd safe-rl-bluesky-competition
+
     cd single_agent
     uv sync
     uv run python -m scripts.evaluate_competition --env sa

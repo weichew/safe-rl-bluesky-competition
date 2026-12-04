@@ -31,30 +31,36 @@ that can be followed safely over the prediction horizon.
 
 ## Install
 
-Run the following commands from the `multi_agent/` folder.
+The package manager [uv](https://docs.astral.sh/uv/getting-started/installation/)
+must be installed. Clone the repository, change to the `multi_agent/`
+folder, and install the environment there.
 
 ```bash
+git clone https://github.com/weichew/safe-rl-bluesky-competition.git
+cd safe-rl-bluesky-competition/multi_agent
 uv sync
 ```
 
 Python 3.11 or later is required. The competition version of
 `bluesky-gym` is installed at the commit specified in `uv.lock`.
+All commands below are run from the `multi_agent/` folder.
 
 ## Reproduce the results
 
-The submitted models are included in this folder.
+The two submitted models are included in this folder. They are used
+together in every flight, and both evaluation commands in this section
+load both files. Nothing has to be chosen or changed.
 
 - `submission/sac_ma.zip` contains the primary policy and its critics.
-- `submission/sac_ma_second.zip` contains the policy for held-up aircraft.
+- `submission/sac_ma_second.zip` contains the second policy, which
+  decides for an aircraft while it is held up.
 
 Both evaluation commands below run the first 1,000 episodes of seed 42,
 covering 10,000 flights.
 
 ### Sequential evaluation
 
-This uses the organisers' script with our environment and policies added
-to its two designated functions. It runs one episode at a time and takes
-between half a day and a day, depending on the machine.
+This uses the official evaluation script with our method. It runs one episode at a time and takes between half a day and a day, depending on the machine.
 
 ```bash
 uv run python -m scripts.evaluate_competition --env ma
@@ -109,9 +115,6 @@ The option `--workers` sets the number of parallel processes and
 `--episodes` the number of episodes. On our server, 1,000 episodes
 take about four hours with 42 processes.
 
-In the organisers' script the seed is the constant `SEED = 42` near the
-top of `scripts/evaluate_competition.py`. To run that script with
-another seed, change this line.
 
 ### Submitted results
 
