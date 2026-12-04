@@ -12,7 +12,7 @@ The report is in [Bluesky_report.pdf](Bluesky_report.pdf).
 
 ## Results
 
-The results cover the first 1,000 episodes of seed 42, which are 1,000 flights in the single-agent track and 10,000 in the multi-agent track. The table follows the metrics and format of the organisers’ official evaluation script. In the multi-agent track, a loss of separation between two aircraft is counted for both.
+The results cover the first 1,000 episodes of seed 42, which are 1,000 flights in the single-agent track and 10,000 in the multi-agent track. In the multi-agent track, a loss of separation between two aircraft is counted for both.
 
 | Group | Metric | Single-agent | Multi-agent |
 | --- | --- | ---: | ---: |

@@ -1,6 +1,6 @@
 # Multi-agent submission for the BlueSky-Gym AI4REAL-NET competition
 
-This folder contains the code, two trained models, and evaluation
+This folder contains the code, trained models, and evaluation
 results for our multi-agent submission (`CompetitionZooEnv`, ten
 controlled aircraft).
 
