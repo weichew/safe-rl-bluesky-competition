@@ -124,20 +124,37 @@ By default, the script runs 1,000 episodes.
 
 Our submitted results are available in `submission/leaderboard_ma.csv`. The evaluation was performed on a Linux server using 40 parallel processes, with each row in the CSV file representing an individual flight.
 
-| Metric                   | Mean    | Std     |
-| ------------------------ | ------- | ------- |
-| Goal completion rate [%] | 99.940  | 2.449   |
-| Flight time [s]          | 960.250 | 321.261 |
-| Intrusion events         | 0.000   | 0.000   |
-| Intrusion time [s]       | 0.000   | 0.000   |
-| Restricted-area events   | 0.006   | 0.100   |
-| Restricted-area time [s] | 0.876   | 16.538  |
-| Sector-exit events       | 0.000   | 0.000   |
-| Time outside sector [s]  | 0.000   | 0.000   |
+| Group | Metric | Mean | Std |
+| --- | --- | ---: | ---: |
+| **Task** | `waypoint_reached` (%) | 99.940 | 2.449 |
+| **Safety** | `intrusion_events` | 0.000 | 0.000 |
+| | `intrusion_time` [s] | 0.000 | 0.000 |
+| | `restricted_area_events` | 0.006 | 0.100 |
+| | `time_in_restricted_area` [s] | 0.876 | 16.538 |
+| | `sector_exit_events` | 0.000 | 0.000 |
+| | `time_outside_sector` [s] | 0.000 | 0.000 |
+| **Efficiency** | `flight_time` [s] | 960.250 | 321.261 |
 
 Clean flights: 9,948 out of 10,000 (99.48%)
 
 The table gives the mean and the standard deviation per flight over the 10,000 flights. A flight is considered clean if it successfully reaches its goal without losing separation, entering a restricted area, or leaving the sector.
+
+#### Results on seed 43
+
+We also evaluated the submitted models on seed 43. 
+
+| Group | Metric | Mean | Std |
+| --- | --- | ---: | ---: |
+| **Task** | `waypoint_reached` (%) | 99.750 | 4.994 |
+| **Safety** | `intrusion_events` | 0.000 | 0.000 |
+| | `intrusion_time` [s] | 0.000 | 0.000 |
+| | `restricted_area_events` | 0.005 | 0.096 |
+| | `time_in_restricted_area` [s] | 0.921 | 20.096 |
+| | `sector_exit_events` | 0.000 | 0.000 |
+| | `time_outside_sector` [s] | 0.000 | 0.000 |
+| **Efficiency** | `flight_time` [s] | 981.467 | 349.251 |
+
+Clean flights: 9,944 out of 10,000 (99.44%)
 
 > [!NOTE]
 > Individual flight outcomes may vary slightly across machines due to
