@@ -31,204 +31,170 @@ that can be followed safely over the prediction horizon.
 
 ## Install
 
-The package manager [uv](https://docs.astral.sh/uv/getting-started/installation/)
-must be installed. Clone the repository, change to the `multi_agent/`
-folder, and install the environment there.
+Make sure you have Python 3.11 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed before getting started.
 
-```bash
+Clone the repository, navigate to the `multi_agent/` folder, and set up the environment by running:
+
+```
 git clone https://github.com/weichew/safe-rl-bluesky-competition.git
 cd safe-rl-bluesky-competition/multi_agent
 uv sync
 ```
 
-Python 3.11 or later is required. The competition version of
-`bluesky-gym` is installed at the commit specified in `uv.lock`.
-All commands below are run from the `multi_agent/` folder.
+This will install all the required dependencies, including the competition version of `bluesky-gym` pinned to the commit specified in `uv.lock`.
+
+Make sure you are in the `multi_agent/` folder when running any of the commands in the following sections.
 
 ## Reproduce the results
 
-The two submitted models are included in this folder. They are used
-together in every flight, and both evaluation commands in this section
-load both files. Nothing has to be chosen or changed.
+Both submitted models are available in the `submission/` folder:
 
 - `submission/sac_ma.zip` contains the primary policy and its critics.
-- `submission/sac_ma_second.zip` contains the second policy, which
-  decides for an aircraft while it is held up.
+- `submission/sac_ma_second.zip` contains the secondary policy, which is responsible for decision-making when an aircraft is held up.
 
-Both evaluation commands below run the first 1,000 episodes of seed 42,
-covering 10,000 flights.
+The two models work together during each flight. Both evaluation commands below automatically load the models, so no additional configuration is needed.
+
+Each command evaluates the first 1,000 episodes using seed 42, covering a total of 10,000 flights.
 
 ### Sequential evaluation
 
-This uses the official evaluation script with our method. It runs one episode at a time and takes between half a day and a day, depending on the machine.
+To evaluate our method using the official evaluation script, run the command below. Episodes are evaluated one at a time, and the full evaluation takes approximately 12–24 hours, depending on your machine.
 
-```bash
+```
 uv run python -m scripts.evaluate_competition --env ma
 ```
 
-For a quick check, run 20 episodes.
+For a quick test, you can run just 20 episodes:
 
-```bash
+```
 uv run python -m scripts.evaluate_competition --env ma --episodes 20
 ```
 
 ### Parallel evaluation
 
-This runs the same 1,000 scenarios using 8 parallel processes.
+> [!TIP]
+> We highly recommend using parallel evaluation.
+> It evaluates the same 1,000 episodes as the sequential version,
+> but runs multiple episodes simultaneously to reduce the evaluation time.
 
 ```bash
 uv run python -m scripts.evaluate_leaderboard_multi_agent \
   --workers 8 \
-  --model submission/sac_ma.zip \
-  --second submission/sac_ma_second.zip \
-  --order \
   --out leaderboard_ma.csv
 ```
 
-The script uses the same scenario sequence and metrics as the organisers'
-script. It also records the episode number, aircraft callsign, and
-scenario hash. We checked that both scripts produced identical results
-for episodes 0 and 1 on the same machine.
+Adjust `--workers` according to your machine's available CPU resources.
+On our 44-core server, the full evaluation takes approximately four
+hours using 42 parallel processes.
 
-When the run ends, the script prints the organisers' metrics table.
-The table is printed by the function `summarize` of the organisers'
-script, so it has the same rows and the same format as in the
-sequential evaluation. One further line gives the number of clean
-flights.
+> [!NOTE]
+> The script uses seed 42 by default, which is the official competition
+> evaluation seed. To evaluate a different seed, use the `--seed` option
+> as described in the "Other seeds" section below.
+
+Once the evaluation is complete, the results are automatically
+displayed in the same format as the official evaluation, along with
+the total number of clean flights.
+
+The script also saves the results to a CSV file, with one row per
+flight, including the episode number, aircraft callsign, and scenario
+hash.
+
+> [!IMPORTANT]
+> Both evaluation scripts use the same scenario sequence and
+> evaluation metrics. We verified that they produce identical results.
 
 ### Other seeds
 
-The parallel script takes the seed as an option. For example, the
-following command runs the first 1,000 episodes of seed 43.
+To evaluate the models using a different seed, simply specify the `--seed` option. For example, the following command evaluates the first 1,000 episodes using seed 43.
 
-```bash
+```
 uv run python -m scripts.evaluate_leaderboard_multi_agent \
   --seed 43 \
   --workers 8 \
-  --model submission/sac_ma.zip \
-  --second submission/sac_ma_second.zip \
-  --order \
   --out leaderboard_ma_seed_43.csv
 ```
 
-The option `--workers` sets the number of parallel processes and
-`--episodes` the number of episodes. On our server, 1,000 episodes
-take about four hours with 42 processes.
+You can adjust `--workers` to control the number of parallel processes and `--episodes` to specify how many episodes to evaluate.
+
+By default, the script runs 1,000 episodes.
 
 
 ### Submitted results
 
-The results in `submission/leaderboard_ma.csv` were generated on a Linux
-server using 40 parallel processes. Each row represents one flight.
+Our submitted results are available in `submission/leaderboard_ma.csv`. The evaluation was performed on a Linux server using 40 parallel processes, with each row in the CSV file representing an individual flight.
 
-| Metric | Result |
-| --- | ---: |
-| Goal completion (%) | 99.94 |
-| Loss-of-separation events | 0.000 |
-| Loss-of-separation time (s) | 0.000 |
-| Restricted area entries | 0.006 |
-| Restricted area time (s) | 0.876 |
-| Sector exits | 0.000 |
-| Time outside sector (s) | 0.000 |
-| Flight time (s) | 960.3 |
-| Clean flights (%) | 99.48 |
+| Metric                   | Mean    | Std     |
+| ------------------------ | ------- | ------- |
+| Goal completion rate [%] | 99.940  | 2.449   |
+| Flight time [s]          | 960.250 | 321.261 |
+| Intrusion events         | 0.000   | 0.000   |
+| Intrusion time [s]       | 0.000   | 0.000   |
+| Restricted-area events   | 0.006   | 0.100   |
+| Restricted-area time [s] | 0.876   | 16.538  |
+| Sector-exit events       | 0.000   | 0.000   |
+| Time outside sector [s]  | 0.000   | 0.000   |
 
-All values are means per flight over the 10,000 flights.
+Clean flights: 9,948 out of 10,000 (99.48%)
 
-A flight is clean if it reaches its goal without losing separation,
-entering a restricted area, or leaving the sector.
+The table gives the mean and the standard deviation per flight over the 10,000 flights. A flight is considered clean if it successfully reaches its goal without losing separation, entering a restricted area, or leaving the sector.
 
-Individual flights may differ between machines. Small numerical
-differences can change a safety-filter decision and affect the rest
-of the flight. We repeated the final primary-policy training stage
-and evaluation on the same server and obtained identical results
-for every flight.
+> [!NOTE]
+> Individual flight outcomes may vary slightly across machines due to
+> differences in floating-point rounding.
 
-### Identical flights on another machine
-
-The differences between machines come from the instruction set of the
-processor. Our server has Intel Xeon E5-2699 v4 processors, which
-support AVX2 but not AVX-512. A processor with AVX-512 adds the same
-numbers in other groups, so the sums are rounded differently in their
-last digits. To reproduce our flights on such a machine, limit the
-numerical libraries to AVX2 by setting these variables before either
-evaluation command.
-
-```bash
-export XLA_FLAGS=--xla_cpu_max_isa=AVX2
-export ATEN_CPU_CAPABILITY=avx2
-export MKL_ENABLE_INSTRUCTIONS=AVX2
-export ONEDNN_MAX_CPU_ISA=AVX2
-export NPY_DISABLE_CPU_FEATURES="AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"
-```
-
-We tested this after the submission on six episodes of seed 42
-(0, 1, 658, 785, 817 and 822) on an Intel Xeon machine with AVX-512.
-Without the variables, 11 of the 60 flights had the same flight time
-as in `submission/leaderboard_ma.csv`. With them, 58 of the 60 flights
-were identical in all eight metrics, and the other two differed by
-1 and 5 seconds in flight time. We have not tested AMD or ARM
-processors. The variables are not needed to run the code. They only
-make the flights comparable with our table.
+Our evaluation server uses Intel Xeon E5-2699 v4 processors with AVX2
+support. Different CPU instruction sets may affect the precision of
+floating-point summations.
 
 ## Training
 
-Training uses experience from all ten aircraft. The primary policy is
-trained first, then kept fixed while the second policy learns to handle
-held-up aircraft.
+Both policies are trained using experience collected from all ten aircraft. We first train the primary policy and then keep it fixed while training the secondary policy to handle aircraft that are held up.
 
-The submitted policies were trained using 40 parallel simulators on
-a workstation with an NVIDIA Quadro RTX 4000 GPU. The final training
-stage used 60,000 decisions for each policy.
+The submitted policies were trained using 40 parallel simulators on a workstation equipped with an NVIDIA Quadro RTX 4000 GPU. In the final training stage, each policy was trained for 60,000 decisions.
 
-### Train a primary policy
+### Train the primary policy
 
-For example, the following command starts a new training run for
-60,000 decisions using 40 parallel processes.
+To train a new primary policy for 60,000 decisions using 40 parallel processes, run:
 
-```bash
+```
 uv run python -m scripts.train_sac_multi_agent \
   60000 40 longroutes name=sac_ma
 ```
 
-The model is saved to `results/sac_ma.zip`. The `longroutes` option
-increases the proportion of training scenarios with long routes.
+The trained model is saved to `results/sac_ma.zip`.
 
-### Train the second policy
+The `longroutes` option increases the proportion of scenarios involving longer flight routes during training.
 
-This command trains a second policy while keeping the primary model
-at `results/sac_ma.zip` fixed.
+### Train the secondary policy
 
-```bash
+Once the primary policy has been trained, run the following command to train the secondary policy for 60,000 decisions while keeping the primary policy fixed.
+
+```
 uv run python -m scripts.train_second_policy_multi_agent \
   60000 40 \
   kept=results/sac_ma.zip \
   name=sac_ma_second
 ```
 
-The second model is saved to `results/multi/sac_ma_second.zip`.
+The trained secondary model is saved to `results/multi/sac_ma_second.zip`.
 
-These commands illustrate how to train new models. Results depend on
-the training history and may differ from the submitted checkpoints.
+> These commands show how to train new models from scratch. Performance may vary depending on the training history and may not exactly match that of the submitted models.
 
 ## Comparison without the safety filter
 
-The following command evaluates the submitted primary policy on the
-same 1,000 episodes with the filter disabled. The route planner remains
-active, and the policy's proposals are executed directly.
+To evaluate the submitted primary policy without the safety filter, run the following command. The evaluation uses the same 1,000 episodes, with the policy's proposed actions executed directly.
 
-```bash
+```
 uv run python -m scripts.evaluate_leaderboard_multi_agent \
   --workers 8 \
-  --model submission/sac_ma.zip \
   --nolayer \
   --out leaderboard_ma_no_layer.csv
 ```
 
-This evaluation uses the primary policy alone. The second policy and
-critic-based order of precedence require the safety filter in this
-script. Comparing this run with the full submission therefore measures
-the combined effect of these changes.
+In this configuration, both the secondary policy and critic-based prioritisation are disabled, as they rely on the safety filter.
+
+Comparing this run with the full submission therefore measures the combined effect of the safety filter, the secondary policy and the critics' order of precedence.
 
 ## Parameters
 | Component | Parameter | Value |

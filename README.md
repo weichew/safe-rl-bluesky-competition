@@ -27,26 +27,16 @@ The results cover the first 1,000 episodes of seed 42, which are 1,000 flights i
 
 In addition, 892 of the 1,000 single-agent flights (89.2%) and 9,948 of the 10,000 multi-agent flights (99.48%) are clean. A flight is clean if it reaches its goal without losing separation, entering a restricted area, or leaving the sector.
 
-## Reproduce the tables
+## Reproduce the results
 
-Both folders use the organisers' evaluation script, edited only in its two marked functions.
+Each competition track has its own README with instructions for setting up the environment and reproducing the submitted results:
 
-The commands need the package manager [uv](https://docs.astral.sh/uv/getting-started/installation/). Clone the repository first. The commands for each track then start in the top folder of the repository.
+- **Single-agent track:** [single_agent/README.md](single_agent/README.md)
+- **Multi-agent track:** [multi_agent/README.md](multi_agent/README.md)
 
-    git clone https://github.com/weichew/safe-rl-bluesky-competition.git
-    cd safe-rl-bluesky-competition
+Both tracks use the official competition evaluation script.
 
-    cd single_agent
-    uv sync
-    uv run python -m scripts.evaluate_competition --env sa
-
-    cd multi_agent
-    uv sync
-    uv run python -m scripts.evaluate_competition --env ma
-
-The organisers’ evaluation script runs the 1,000 episodes sequentially, taking several hours for the single-agent track and between half a day and a day for the multi-agent track. Each track’s README includes a command to run the same episodes in parallel, along with details of the method, repository files, and training procedure.
-
-For the multi-agent track, [multi_agent/README.md](multi_agent/README.md) also gives the command for other seeds and the settings that reproduce our flights on a machine with a different processor. The parallel command prints the organisers’ metrics table when it ends.
+Each README also provides instructions for running the same 1,000 episodes in parallel to reduce evaluation time. For the multi-agent track, we provide instructions for evaluating different seeds.
 
 ## Example flights
 

@@ -1,7 +1,8 @@
 # Single-agent submission for the BlueSky-Gym AI4REAL-NET competition
 
-This folder holds the code, the trained models and the result table of our submission for the
-single-agent environment (`CompetitionEnv-v0`, one aircraft). 
+This folder contains the code, the trained model, and evaluation
+results for our single-agent submission (`CompetitionEnv-v0`, one
+controlled aircraft).
 
 ## Method
 
@@ -21,74 +22,102 @@ cases, the selected action passes through the safety filter.
 
 [![Model architecture](../media/single-agent-framework.png)](../media/single-agent-framework.png)
 
+
 ## Install
 
-    uv sync
+Make sure you have Python 3.11 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed before getting started.
+
+Clone the repository, navigate to the `single_agent/` folder, and set up the environment by running:
+
+```
+git clone https://github.com/weichew/safe-rl-bluesky-competition.git
+cd safe-rl-bluesky-competition/single_agent
+uv sync
+```
+
+This will install all the required dependencies, including the competition version of `bluesky-gym` pinned to the commit specified in `uv.lock`.
+
+Make sure you are in the `single_agent/` folder when running any of the commands in the following sections.
 
 ## Reproduce the results
 
-The submitted model is included at `submission/sac_sa.zip`, so you can
-evaluate it directly. Both commands below run the first 1,000 episodes
-of seed 42.
+The submitted model is available at `submission/sac_sa.zip`. It contains the policy and its five critics. Both evaluation commands below automatically load the model, so no additional configuration is needed.
+
+Each command evaluates the first 1,000 episodes using seed 42, covering a total of 1,000 flights.
 
 ### Sequential evaluation
 
-This uses the organisers’ script with our environment and policy added
-to its two designated functions. It runs one episode at a time and
-takes several hours.
+To evaluate our method using the official evaluation script, run the command below. Episodes are evaluated one at a time, and the full evaluation takes several hours, depending on your machine.
 
-```bash
+```
 uv run python -m scripts.evaluate_competition --env sa
+```
+
+For a quick test, you can run just 20 episodes:
+
+```
+uv run python -m scripts.evaluate_competition --env sa --episodes 20
 ```
 
 ### Parallel evaluation
 
-This runs the same episodes using 8 parallel processes and takes about
-one hour on a MacBook Air M4.
+> [!TIP]
+> We highly recommend using parallel evaluation.
+> It evaluates the same 1,000 episodes as the sequential version,
+> but runs multiple episodes simultaneously to reduce the evaluation time.
 
 ```bash
 uv run python -m scripts.evaluate_sac_choice \
-  --workers 8 --out leaderboard_sa.csv
+  --workers 8 \
+  --out leaderboard_sa.csv
 ```
+
+Adjust `--workers` according to your machine's available CPU resources. On a MacBook Air M4, the full evaluation takes approximately one hour using 8 parallel processes.
+
+> [!NOTE]
+> The script uses seed 42 by default, which is the official competition
+> evaluation seed.
+
+The script saves the results to a CSV file, with one row per flight, including the episode number, scenario hash, and all official metrics.
+
+> [!IMPORTANT]
+> Both evaluation scripts use the same scenario sequence and
+> evaluation metrics.
 
 ### Submitted results
 
-The results in `submission/leaderboard_sa.csv` were generated with the
-parallel command on a MacBook Air M4.
+Our submitted results are available in `submission/leaderboard_sa.csv`. The evaluation was performed with the parallel command on a MacBook Air M4, with each row in the CSV file representing an individual flight.
 
-| Metric | Result |
-| --- | ---: |
-| Goal completion (%) | 100.00 |
-| Loss-of-separation events | 0.119 |
-| Loss-of-separation time (s) | 4.991 |
-| Restricted area entries | 0.003 |
-| Restricted area time (s) | 0.579 |
-| Sector exits | 0.000 |
-| Time outside sector (s) | 0.000 |
-| Flight time (s) | 1,003.7 |
-| Clean flights (%) | 89.20 |
+| Metric                   | Mean     | Std     |
+| ------------------------ | -------- | ------- |
+| Goal completion rate [%] | 100.000  | 0.000   |
+| Flight time [s]          | 1003.665 | 307.411 |
+| Intrusion events         | 0.119    | 0.367   |
+| Intrusion time [s]       | 4.991    | 18.680  |
+| Restricted-area events   | 0.003    | 0.071   |
+| Restricted-area time [s] | 0.579    | 13.196  |
+| Sector-exit events       | 0.000    | 0.000   |
+| Time outside sector [s]  | 0.000    | 0.000   |
 
-All values are means per flight over the 1,000 flights.
+Clean flights: 892 out of 1,000 (89.20%)
 
-Individual flights may differ slightly between machines, which can
-also affect the totals.
+The table gives the mean and the standard deviation per flight over the 1,000 flights. A flight is considered clean if it successfully reaches its goal without losing separation, entering a restricted area, or leaving the sector.
+
+> [!NOTE]
+> Individual flight outcomes may vary slightly across machines due to
+> differences in floating-point rounding.
 
 ## Training
 
-To train a model from scratch with the same settings as our submission,
-run
+To train a new model from scratch with the same settings as our submission, run:
 
-```bash
+```
 uv run python -m scripts.train_sac 100000 8 zero
 ```
 
-This trains for 100,000 decisions using 8 parallel processes and saves
-the model to `results/sac_zero.zip`. Our run took about 11 hours on a
-MacBook Air M4 CPU.
+This trains the policy for 100,000 decisions using 8 parallel processes. The trained model is saved to `results/sac_zero.zip`. Our training run took approximately 11 hours on a MacBook Air M4 using the CPU only.
 
-Results vary between training runs. An earlier run with the same
-number of decisions achieved 891 clean flights and 119
-loss-of-separation events.
+> Performance may vary between training runs and may not exactly match that of the submitted model. An earlier run with the same number of decisions achieved 891 clean flights and 119 loss-of-separation events.
 
 ## Comparisons without the safety filter
 
