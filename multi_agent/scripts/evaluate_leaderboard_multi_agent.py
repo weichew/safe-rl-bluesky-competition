@@ -273,6 +273,13 @@ def main():
     if args.episodes != N_EPISODES or only:
         print(f"NOTE: not the {N_EPISODES} leaderboard episodes.")
 
+    # last, the table of the organisers' script, printed from these rows by that script's own function
+    from scripts import evaluate_competition as official
+    official.SEED = args.seed                            # the seed named in the heading of the table
+    official.summarize(rows, "Multi-agent")
+    clean = sum(bool(r["waypoint_reached"]) and not events(r) for r in rows)
+    print(f"\nClean flights: {clean} of {n} ({100 * clean / n:.2f}%)")
+
         
 if __name__ == "__main__":
     main()

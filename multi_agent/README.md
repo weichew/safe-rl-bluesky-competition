@@ -84,6 +84,35 @@ script. It also records the episode number, aircraft callsign, and
 scenario hash. We checked that both scripts produced identical results
 for episodes 0 and 1 on the same machine.
 
+When the run ends, the script prints the organisers' metrics table.
+The table is printed by the function `summarize` of the organisers'
+script, so it has the same rows and the same format as in the
+sequential evaluation. One further line gives the number of clean
+flights.
+
+### Other seeds
+
+The parallel script takes the seed as an option. For example, the
+following command runs the first 1,000 episodes of seed 43.
+
+```bash
+uv run python -m scripts.evaluate_leaderboard_multi_agent \
+  --seed 43 \
+  --workers 8 \
+  --model submission/sac_ma.zip \
+  --second submission/sac_ma_second.zip \
+  --order \
+  --out leaderboard_ma_seed_43.csv
+```
+
+The option `--workers` sets the number of parallel processes and
+`--episodes` the number of episodes. On our server, 1,000 episodes
+take about four hours with 42 processes.
+
+In the organisers' script the seed is the constant `SEED = 42` near the
+top of `scripts/evaluate_competition.py`. To run that script with
+another seed, change this line.
+
 ### Submitted results
 
 The results in `submission/leaderboard_ma.csv` were generated on a Linux
@@ -111,6 +140,33 @@ differences can change a safety-filter decision and affect the rest
 of the flight. We repeated the final primary-policy training stage
 and evaluation on the same server and obtained identical results
 for every flight.
+
+### Identical flights on another machine
+
+The differences between machines come from the instruction set of the
+processor. Our server has Intel Xeon E5-2699 v4 processors, which
+support AVX2 but not AVX-512. A processor with AVX-512 adds the same
+numbers in other groups, so the sums are rounded differently in their
+last digits. To reproduce our flights on such a machine, limit the
+numerical libraries to AVX2 by setting these variables before either
+evaluation command.
+
+```bash
+export XLA_FLAGS=--xla_cpu_max_isa=AVX2
+export ATEN_CPU_CAPABILITY=avx2
+export MKL_ENABLE_INSTRUCTIONS=AVX2
+export ONEDNN_MAX_CPU_ISA=AVX2
+export NPY_DISABLE_CPU_FEATURES="AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"
+```
+
+We tested this after the submission on six episodes of seed 42
+(0, 1, 658, 785, 817 and 822) on an Intel Xeon machine with AVX-512.
+Without the variables, 11 of the 60 flights had the same flight time
+as in `submission/leaderboard_ma.csv`. With them, 58 of the 60 flights
+were identical in all eight metrics, and the other two differed by
+1 and 5 seconds in flight time. We have not tested AMD or ARM
+processors. The variables are not needed to run the code. They only
+make the flights comparable with our table.
 
 ## Training
 

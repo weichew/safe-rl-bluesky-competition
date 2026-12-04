@@ -41,6 +41,8 @@ Both folders use the organisers' evaluation script, edited only in its two marke
 
 The organisers’ evaluation script runs the 1,000 episodes sequentially, taking several hours for the single-agent track and between half a day and a day for the multi-agent track. Each track’s README includes a command to run the same episodes in parallel, along with details of the method, repository files, and training procedure.
 
+For the multi-agent track, [multi_agent/README.md](multi_agent/README.md) also gives the command for other seeds and the settings that reproduce our flights on a machine with a different processor. The parallel command prints the organisers’ metrics table when it ends.
+
 ## Example flights
 
 The videos below show episodes from the seed-42 evaluation using the submitted models. Each title describes the selection rule applied to the 1,000 episodes in the corresponding `submission/` results table. Click a title to watch the flight.
