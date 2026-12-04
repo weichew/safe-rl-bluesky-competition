@@ -22,7 +22,7 @@ the memory also holds flights on routes the rule does not choose, and the critic
 
 Order of precedence: after the routes, with chance ORDER_SHARE the order of precedence of the episode is drawn at
 random instead of the longest route first (env.draw_order). The critics read the order (key other_order), so they
-learn what other orders cost; scripts/evaluate_leaderboard_multi_agent.py --order lets them choose it.
+learn what other orders cost; scripts/evaluate_leaderboard_multi_agent.py lets them choose it.
 ruleorder: every episode flies the longest route first.
 
 start=FILE: the training starts from the model in FILE instead of from nothing (start_from). The new model then

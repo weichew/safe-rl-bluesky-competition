@@ -7,15 +7,20 @@ one of several processes with its scenario fixed (as in evaluate_leaderboard_fas
 A second file (..._layer.csv) holds, per flight, the seconds by the safety layer's answer, the decisions and
 the route: the margin the rule chooses and the margin flown.
 
-Without --model the zero action is flown. With --model the shared policy decides, each aircraft in its own decision
+By default the submitted method is flown: --model submission/sac_ma.zip, --second submission/sac_ma_second.zip and the
+critics' order of precedence. --model none flies the zero action, --second none flies without the second policy and
+--no-order keeps the order "longest route first". With --nolayer or --unshared the second policy and the critics'
+order are off.
+
+With --model none the zero action is flown. Otherwise the shared policy decides, each aircraft in its own decision
 seconds. With --choice its two numbers are used only when every critic rates them above the zero numbers.
 With --second FILE a second policy decides for held-up aircraft and the model of --model for all others
 (safe_rl/rl/second_policy.py says which of the two decides in a decision second). The second file then counts, per
 flight, the decisions of the second policy in the column  second.
-With --order the critics of --model choose the order of precedence at second 0 (load_order); the model must have
-been trained with the key other_order. The second file gives each aircraft's place in the order (place, 0 = first)
-and the number of other aircraft whose order relative to it the critics changed against the longest route first
-(swapped, 0 without --order).
+The critics of --model choose the order of precedence at second 0 (load_order) unless --no-order is given; the model
+must have been trained with the key other_order. The second file gives each aircraft's place in the order (place,
+0 = first) and the number of other aircraft whose order relative to it the critics changed against the longest route
+first (swapped, 0 with --no-order).
 
     python -m scripts.evaluate_leaderboard_multi_agent --workers 8
     python -m scripts.evaluate_leaderboard_multi_agent --workers 8 --episodes 100 --nolayer --out results/ma_nolayer.csv
@@ -85,7 +90,7 @@ def load_policy(model_path=None, choice=False):
 
 
 def load_order(model_path):
-    """choose(env) for --order: at second 0 the critics of the model in model_path set the order of precedence
+    """choose(env) for the critics' order: at second 0 the critics of the model in model_path set the order of precedence
     (env.precedence). Returns the first observations again, under that order, and per aircraft the number of
     other aircraft whose order relative to it has changed against the longest route first.
     For each aircraft i and each other aircraft j: the mean value of i's critics for i's observation at second 0
@@ -220,16 +225,17 @@ def main():
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--nolayer", action="store_true")     # route and pilot only
     p.add_argument("--unshared", action="store_true")    # layer without shared plans
-    p.add_argument("--model", default=None)              # file of the shared SAC model; default: the zero action
+    p.add_argument("--model", default="submission/sac_ma.zip")   # file of the shared SAC model; "none": the zero action
     p.add_argument("--choice", action="store_true")      # policy's numbers only if every critic rates them above zero numbers
-    p.add_argument("--second", default=None)             # file of the second policy, which decides for held-up aircraft
-    p.add_argument("--order", action="store_true")       # the critics of --model choose the order of precedence at second 0
+    p.add_argument("--second", default="submission/sac_ma_second.zip")   # file of the second policy, which decides for held-up aircraft; "none": no second policy
+    p.add_argument("--no-order", action="store_true")    # the order "longest route first" instead of the critics' order
     p.add_argument("--out", default="leaderboard_ma.csv")
     args = p.parse_args()
-    if args.second is not None and (args.model is None or args.nolayer or args.unshared):
-        p.error("--second needs --model, the layer and shared plans")
-    if args.order and (args.model is None or args.nolayer or args.unshared):
-        p.error("--order needs --model, the layer and shared plans")
+    # the default is the submitted method; the second policy and the critics' order need the model, the layer and shared plans
+    args.model = None if args.model == "none" else args.model
+    plain = args.model is None or args.nolayer or args.unshared
+    args.second = None if plain or args.second == "none" else args.second
+    args.order = not (plain or args.no_order)
 
     only = sorted({int(e) for e in args.only.split(",")}) if args.only else None
     n_draw = max(only) + 1 if only else args.episodes   # the stream is drawn from episode 0 on, so the numbers keep their scenarios
